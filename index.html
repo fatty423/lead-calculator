@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Value Calculator | Sponge Labs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+        
+        .logo {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #00d9ff;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #ccc;
+        }
+        
+        .input-group .value-display {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .result-box {
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .result-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.2);
+        }
+        
+        .result-box.highlight {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+        
+        .result-box .label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .result-box .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .result-box.highlight .value {
+            color: #00ff88;
+        }
+        
+        .result-box .subtext {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .breakdown {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .breakdown h3 {
+            color: #00d9ff;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #aaa;
+        }
+        
+        .breakdown-item:last-child {
+            border-bottom: none;
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 600px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .scenario-note {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            color: #ffc107;
+            font-size: 0.95rem;
+        }
+        
+        .scenario-note strong {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Lead Value Calculator</h1>
+            <p>Understand exactly how much each lead is worth to your business</p>
+            <div class="logo">Powered by <strong>Sponge Labs</strong> for Hill Tribe</div>
+        </div>
+        
+        <div class="card">
+            <h2>📊 Your Business Metrics</h2>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Average Customer Spend Per Month</label>
+                    <div class="value-display">$<span id="spendDisplay">150</span></div>
+                    <input type="range" class="slider" id="monthlySpend" min="50" max="1000" value="150" step="10">
+                </div>
+                
+                <div class="input-group">
+                    <label>Average Customer Lifetime (Months)</label>
+                    <div class="value-display"><span id="lifetimeDisplay">12</span> months</div>
+                    <input type="range" class="slider" id="lifetime" min="1" max="60" value="12">
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Profit Margin on Products/Services</label>
+                    <div class="value-display"><span id="marginDisplay">40</span>%</div>
+                    <input type="range" class="slider" id="margin" min="10" max="80" value="40">
+                </div>
+                
+                <div class="input-group">
+                    <label>Lead-to-Customer Conversion Rate</label>
+                    <div class="value-display"><span id="conversionDisplay">20</span>%</div>
+                    <input type="range" class="slider" id="conversion" min="5" max="50" value="20">
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>💎 Customer Value Analysis</h2>
+            
+            <div class="results">
+                <div class="result-box">
+                    <div class="label">Lifetime Revenue</div>
+                    <div class="value">$<span id="lifetimeRevenue">1,800</span></div>
+                    <div class="subtext">Total spend per customer</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="label">Lifetime Profit</div>
+                    <div class="value">$<span id="lifetimeProfit">720</span></div>
+                    <div class="subtext">After product costs</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="label">Profit Per Year</div>
+                    <div class="value">$<span id="yearlyProfit">720</span></div>
+                    <div class="subtext">Annual value</div>
+                </div>
+                
+                <div class="result-box highlight">
+                    <div class="label">Max Cost Per Lead</div>
+                    <div class="value">$<span id="maxCostPerLead">144</span></div>
+                    <div class="subtext">Break-even point</div>
+                </div>
+            </div>
+            
+            <div class="breakdown">
+                <h3>📈 How We Calculate This</h3>
+                <div class="breakdown-item">
+                    <span>Monthly Spend × Lifetime</span>
+                    <span>$<span id="calcRevenue">1,800</span></span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Revenue × Profit Margin</span>
+                    <span>$<span id="calcProfit">720</span></span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Profit × Conversion Rate</span>
+                    <span>$<span id="calcLeadValue">144</span> per lead</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>🎯 Pay-Per-Lead Scenarios</h2>
+            
+            <div class="results">
+                <div class="result-box">
+                    <div class="label">At $50/Lead</div>
+                    <div class="value"><span id="roi50">188</span>%</div>
+                    <div class="subtext">Return on Investment</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="label">At $75/Lead</div>
+                    <div class="value"><span id="roi75">92</span>%</div>
+                    <div class="subtext">Return on Investment</div>
+                </div>
+                
+                <div class="result-box">
+                    <div class="label">At $100/Lead</div>
+                    <div class="value"><span id="roi100">44</span>%</div>
+                    <div class="subtext">Return on Investment</div>
+                </div>
+            </div>
+            
+            <div class="scenario-note">
+                💡 <strong>Recommendation:</strong> Based on your metrics, you can profitably pay up to <strong>$<span id="recommendedMax">144</span></strong> per lead. 
+                A conservative target of <strong>$<span id="recommendedTarget">70</span>/lead</strong> would give you a healthy <strong><span id="recommendedROI">106</span>% ROI</strong>.
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const sliders = {
+            monthlySpend: document.getElementById('monthlySpend'),
+            lifetime: document.getElementById('lifetime'),
+            margin: document.getElementById('margin'),
+            conversion: document.getElementById('conversion')
+        };
+        
+        const displays = {
+            spend: document.getElementById('spendDisplay'),
+            lifetime: document.getElementById('lifetimeDisplay'),
+            margin: document.getElementById('marginDisplay'),
+            conversion: document.getElementById('conversionDisplay')
+        };
+        
+        function formatNumber(num) {
+            return num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+        }
+        
+        function calculate() {
+            const monthlySpend = parseInt(sliders.monthlySpend.value);
+            const lifetime = parseInt(sliders.lifetime.value);
+            const margin = parseInt(sliders.margin.value) / 100;
+            const conversion = parseInt(sliders.conversion.value) / 100;
+            
+            // Update displays
+            displays.spend.textContent = formatNumber(monthlySpend);
+            displays.lifetime.textContent = lifetime;
+            displays.margin.textContent = sliders.margin.value;
+            displays.conversion.textContent = sliders.conversion.value;
+            
+            // Calculate values
+            const lifetimeRevenue = monthlySpend * lifetime;
+            const lifetimeProfit = lifetimeRevenue * margin;
+            const yearlyProfit = (lifetimeProfit / lifetime) * 12;
+            const maxCostPerLead = lifetimeProfit * conversion;
+            
+            // Update results
+            document.getElementById('lifetimeRevenue').textContent = formatNumber(lifetimeRevenue);
+            document.getElementById('lifetimeProfit').textContent = formatNumber(lifetimeProfit);
+            document.getElementById('yearlyProfit').textContent = formatNumber(Math.min(yearlyProfit, lifetimeProfit));
+            document.getElementById('maxCostPerLead').textContent = formatNumber(maxCostPerLead);
+            
+            // Update breakdown
+            document.getElementById('calcRevenue').textContent = formatNumber(lifetimeRevenue);
+            document.getElementById('calcProfit').textContent = formatNumber(lifetimeProfit);
+            document.getElementById('calcLeadValue').textContent = formatNumber(maxCostPerLead);
+            
+            // Calculate ROI scenarios
+            function calcROI(costPerLead) {
+                const costToAcquire = costPerLead / conversion;
+                const profit = lifetimeProfit - costToAcquire;
+                const roi = (profit / costToAcquire) * 100;
+                return Math.max(0, roi);
+            }
+            
+            document.getElementById('roi50').textContent = formatNumber(calcROI(50));
+            document.getElementById('roi75').textContent = formatNumber(calcROI(75));
+            document.getElementById('roi100').textContent = formatNumber(calcROI(100));
+            
+            // Update recommendation
+            const recommendedMax = maxCostPerLead;
+            const recommendedTarget = maxCostPerLead * 0.5;
+            const recommendedROI = calcROI(recommendedTarget);
+            
+            document.getElementById('recommendedMax').textContent = formatNumber(recommendedMax);
+            document.getElementById('recommendedTarget').textContent = formatNumber(recommendedTarget);
+            document.getElementById('recommendedROI').textContent = formatNumber(recommendedROI);
+        }
+        
+        // Add event listeners
+        Object.values(sliders).forEach(slider => {
+            slider.addEventListener('input', calculate);
+        });
+        
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
